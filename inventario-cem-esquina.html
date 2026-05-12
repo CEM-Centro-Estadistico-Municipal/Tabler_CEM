@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventario de Herramientas Digitales — CEM Esquina</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --azul: #0e5a9e;
+  --azul-light: #e8f1fa;
+  --azul-mid: #378add;
+  --ocre: #b8863d;
+  --ocre-light: #f5edd9;
+  --papel: #f8f5ee;
+  --papel-border: #e8e2d4;
+  --text: #1a1714;
+  --text-sec: #6b6358;
+  --text-hint: #a8a094;
+  --white: #ffffff;
+  --success-bg: #eaf3de; --success-text: #2e5a10; --success-border: #b8d98a;
+  --warning-bg: #faeeda; --warning-text: #7a4a0a; --warning-border: #f0b84a;
+  --info-bg: #e8f1fa;    --info-text: #0c447c;   --info-border: #8bbde8;
+  --purple-bg: #f0ecfb;  --purple-text: #3c2a8a; --purple-border: #c4b4f0;
+  --pink-bg:   #fbeaf0;  --pink-text:   #882040; --pink-border:   #f0b8cc;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px;
+  --shadow: 0 1px 3px rgba(14,90,158,.08), 0 0 0 1px rgba(14,90,158,.06);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--papel);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+.site-header {
+  background: var(--white);
+  border-bottom: 1px solid var(--papel-border);
+  padding: 0 2rem;
+  position: sticky; top: 0; z-index: 100;
+}
+.header-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 56px; gap: 16px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 32px; height: 32px; border-radius: var(--radius-sm);
+  background: var(--azul); display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; color: white; letter-spacing: .03em;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.brand-text { font-size: 14px; font-weight: 500; color: var(--text); }
+.brand-sub { font-size: 11px; color: var(--text-sec); }
+.header-meta { font-size: 11px; color: var(--text-hint); font-family: 'IBM Plex Mono', monospace; }
+
+/* ── LAYOUT ── */
+.main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+
+/* ── KPIs ── */
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 1.75rem; }
+.kpi {
+  background: var(--white); border: 1px solid var(--papel-border);
+  border-radius: var(--radius-md); padding: 12px 16px;
+  box-shadow: var(--shadow);
+}
+.kpi-n { font-size: 26px; font-weight: 600; font-family: 'IBM Plex Mono', monospace; line-height: 1; }
+.kpi-l { font-size: 11px; color: var(--text-sec); margin-top: 4px; }
+.kpi-n.total { color: var(--azul); }
+.kpi-n.uso    { color: #2e5a10; }
+.kpi-n.const  { color: var(--azul); }
+.kpi-n.rev    { color: #7a4a0a; }
+.kpi-n.esp    { color: #882040; }
+
+/* ── FILTERS ── */
+.toolbar {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.toolbar-label { font-size: 12px; color: var(--text-sec); font-weight: 500; margin-right: 2px; }
+.fb {
+  font-size: 12px; padding: 5px 13px;
+  border: 1px solid var(--papel-border); border-radius: 20px;
+  background: var(--white); color: var(--text-sec); cursor: pointer;
+  transition: all .15s; font-family: 'IBM Plex Sans', sans-serif;
+}
+.fb:hover { background: var(--papel); border-color: #c4b8a8; color: var(--text); }
+.fb.active { background: var(--azul); color: white; border-color: var(--azul); }
+
+/* ── SECTION ── */
+.section { margin-bottom: 2rem; }
+.sec-title {
+  font-size: 11px; font-weight: 600; color: var(--text-sec);
+  text-transform: uppercase; letter-spacing: .08em;
+  padding: 0 0 8px; margin-bottom: 2px;
+  border-bottom: 1px solid var(--papel-border);
+  display: flex; align-items: center; gap: 8px;
+}
+.sec-icon { color: var(--ocre); font-size: 14px; }
+
+/* ── ITEM ROW ── */
+.item {
+  display: grid;
+  grid-template-columns: 200px 1fr 170px;
+  gap: 12px; align-items: start;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  transition: background .12s, border-color .12s;
+  margin: 1px 0;
+}
+.item:hover { background: var(--white); border-color: var(--papel-border); box-shadow: var(--shadow); }
+.item-name { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.4; padding-top: 2px; }
+.item-center { display: flex; flex-direction: column; gap: 7px; }
+.item-desc {
+  font-size: 12px; color: var(--text-sec); line-height: 1.55; cursor: pointer;
+  border-radius: var(--radius-sm); padding: 2px 4px; margin: -2px -4px;
+  transition: background .1s;
+}
+.item-desc:hover { background: var(--papel); }
+.item-desc.editing { cursor: default; background: transparent; }
+.item-desc textarea {
+  width: 100%; font-size: 12px; color: var(--text);
+  border: 1px solid var(--azul-mid); border-radius: var(--radius-sm);
+  padding: 5px 8px; resize: vertical; min-height: 52px;
+  background: var(--white); font-family: 'IBM Plex Sans', sans-serif;
+  line-height: 1.55; outline: none;
+}
+.desc-placeholder { font-size: 12px; color: var(--text-hint); font-style: italic; }
+.item-links { display: flex; gap: 5px; flex-wrap: wrap; }
+.lnk {
+  font-size: 11px; padding: 3px 9px;
+  border: 1px solid var(--papel-border); border-radius: var(--radius-sm);
+  color: var(--text-sec); background: var(--white); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px;
+  text-decoration: none; transition: all .12s;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+.lnk:hover { background: var(--papel); border-color: #c4b8a8; color: var(--text); }
+.lnk.has { border-color: var(--azul-mid); color: var(--azul); background: var(--azul-light); }
+.lnk.has:hover { background: #cde0f5; }
+.link-edit-row { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.link-edit-row input {
+  font-size: 11px; border: 1px solid var(--azul-mid); border-radius: var(--radius-sm);
+  padding: 3px 8px; background: var(--white); color: var(--text);
+  font-family: 'IBM Plex Mono', monospace; width: 220px; outline: none;
+}
+.link-edit-row .btn-save {
+  font-size: 11px; padding: 3px 10px; border-radius: var(--radius-sm);
+  background: var(--azul); color: white; border: none; cursor: pointer;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+.link-edit-row .btn-cancel {
+  font-size: 11px; padding: 3px 10px; border-radius: var(--radius-sm);
+  background: var(--white); color: var(--text-sec);
+  border: 1px solid var(--papel-border); cursor: pointer;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+.item-comment {
+  font-size: 11px; color: var(--ocre); font-style: italic; cursor: pointer;
+  border-left: 2px solid var(--ocre-light); padding-left: 7px;
+  line-height: 1.45; transition: border-color .1s;
+}
+.item-comment:hover { border-color: var(--ocre); }
+.item-comment.empty { color: var(--text-hint); border-color: var(--papel-border); }
+.item-comment textarea {
+  width: 100%; font-size: 11px; color: var(--text);
+  border: 1px solid var(--ocre); border-radius: var(--radius-sm);
+  padding: 4px 7px; resize: vertical; min-height: 36px;
+  background: var(--white); font-family: 'IBM Plex Sans', sans-serif;
+  font-style: normal; outline: none; line-height: 1.45;
+}
+.item-right { display: flex; flex-direction: column; gap: 5px; padding-top: 2px; }
+.status-wrap { display: flex; flex-direction: column; gap: 4px; }
+.chip {
+  font-size: 11px; padding: 3px 10px; border-radius: 20px; cursor: pointer;
+  border: 1px solid transparent; transition: all .12s; font-weight: 500;
+  white-space: nowrap; text-align: center; font-family: 'IBM Plex Sans', sans-serif;
+}
+.chip:hover { opacity: .8; }
+.chip.s-construccion { background: var(--info-bg);    color: var(--info-text);    border-color: var(--info-border); }
+.chip.s-revision     { background: var(--warning-bg); color: var(--warning-text); border-color: var(--warning-border); }
+.chip.s-uso          { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
+.chip.s-reportando   { background: var(--purple-bg);  color: var(--purple-text);  border-color: var(--purple-border); }
+.chip.s-esperando    { background: var(--pink-bg);    color: var(--pink-text);    border-color: var(--pink-border); }
+.chip.active { outline: 2px solid currentColor; outline-offset: 2px; }
+.chip-ph {
+  font-size: 11px; color: var(--text-hint); cursor: pointer;
+  padding: 3px 6px; font-style: italic;
+}
+.chip-ph:hover { color: var(--text-sec); }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 1.5rem; right: 1.5rem;
+  background: var(--azul); color: white;
+  font-size: 13px; padding: 9px 18px; border-radius: var(--radius-md);
+  opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 999;
+  font-family: 'IBM Plex Sans', sans-serif;
+  box-shadow: 0 4px 16px rgba(14,90,158,.3);
+}
+.toast.show { opacity: 1; }
+
+/* ── EMPTY ── */
+.empty-msg { font-size: 13px; color: var(--text-hint); padding: 2rem 0; text-align: center; }
+
+/* ── FOOTER ── */
+.site-footer {
+  max-width: 1100px; margin: 0 auto; padding: 1.5rem 2rem;
+  font-size: 11px; color: var(--text-hint);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  border-top: 1px solid var(--papel-border); margin-top: 1rem;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+@media (max-width: 700px) {
+  .main { padding: 1rem; }
+  .kpis { grid-template-columns: repeat(3, 1fr); }
+  .item { grid-template-columns: 1fr; }
+  .item-right { flex-direction: row; flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark">CEM</div>
+      <div>
+        <div class="brand-text">Inventario de herramientas digitales</div>
+        <div class="brand-sub">Municipalidad de Esquina · Corrientes</div>
+      </div>
+    </div>
+    <div class="header-meta" id="header-fecha"></div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="kpis" id="kpis"></div>
+  <div class="toolbar" id="toolbar"></div>
+  <div id="inventario"></div>
+</main>
+
+<footer>
+  <div class="site-footer">
+    <span>Centro Estadístico Municipal · Municipalidad de Esquina</span>
+    <span>Los cambios se guardan automáticamente en este navegador</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Guardado ✓</div>
+
+<script>
+const ESTADOS = ["En construcción","En revisión por el área","En uso del área","Reportando","Esperando al área"];
+const CHIP_CLS = {
+  "En construcción":"s-construccion",
+  "En revisión por el área":"s-revision",
+  "En uso del área":"s-uso",
+  "Reportando":"s-reportando",
+  "Esperando al área":"s-esperando"
+};
+const LINK_TYPES = [
+  {k:"form",    label:"Formulario",       icon:"📋"},
+  {k:"base",    label:"Base de datos",    icon:"🗄"},
+  {k:"tablero", label:"Tablero",          icon:"📊"},
+  {k:"analisis",label:"Análisis",         icon:"📄"},
+  {k:"otros",   label:"Otros materiales", icon:"📎"}
+];
+
+const SECCIONES = [
+  {area:"Secretaría de Salud Pública y Acción Social", icon:"♥", items:[
+    {id:"s01",n:"Formulario operativo de salud barrial",estado:"En uso del área",links:{},comment:"",desc:"Formulario multistep de 7 pasos para registrar atenciones en operativos barriales; incluye IMC, FINDRISC, módulo de convivientes y sincronización con Google Sheets."},
+    {id:"s02",n:"Instructivos del operativo (HTML + PDFs F1–F4)",estado:"En uso del área",links:{},comment:"",desc:"Materiales de apoyo para el equipo sanitario: versión digital interactiva y 4 formularios papel para uso sin conectividad."},
+    {id:"s03",n:"Planilla de feedback del formulario de salud",estado:"En uso del área",links:{},comment:"",desc:"Archivo XLSX para que profesionales evalúen cada campo del formulario: pertinencia, claridad y sugerencias de mejora."},
+    {id:"s04",n:"Stock de medicamentos",estado:"En construcción",links:{},comment:"",desc:""},
+    {id:"s05",n:"Registro de pacientes CIC",estado:"En construcción",links:{},comment:"",desc:""},
+    {id:"s06",n:"Sistema de atención en Asistencia Social y CIC",estado:"En construcción",links:{},comment:"",desc:""},
+    {id:"as01",n:"Registro de entrega de asistencia social",estado:"En uso del área",links:{},comment:"",desc:"Sistema de registro de entregas de asistencia (alimentos, subsidios u otros) por beneficiario, con base conectada a Google Sheets."},
+    {id:"f01",n:"Formulario de seguimiento de casos (Familia, Mujer y Niño / Género)",estado:"En uso del área",links:{},comment:"",desc:"Formulario multistep de 8 secciones para ingreso y seguimiento de casos: datos de víctima, agresor, evaluación de riesgo, antecedentes judiciales e intervenciones."},
+  ]},
+  {area:"Secretaría de Turismo", icon:"📍", items:[
+    {id:"tu01",n:"Directorio de efectores turísticos",estado:"En uso del área",links:{},comment:"",desc:"Mapa interactivo Leaflet/OSM de prestadores turísticos verificados; incluye editor de pins y backend en Google Sheets para carga y actualización."},
+    {id:"tu05",n:"Base de datos de efectores turísticos",estado:"En uso del área",links:{base:"https://docs.google.com/spreadsheets/d/1wjPBhuR-Lugdfc305NykAAEWGzHkHAYs/edit"},comment:"Responsable de actualización a definir. Meta: base completa a fines de abril.",desc:"Listado normalizado de efectores con datos de contacto, presencia digital, relación con el municipio y columnas de gestión. Fuente para encuestas, invitaciones y posteos."},
+    {id:"tu02",n:"Formulario de relevamiento de alojamiento (FSXL)",estado:"En uso del área",links:{form:"https://velvety-zabaione-2dcfe4.netlify.app"},comment:"",desc:"Formulario para hoteles, hosterías y cabañas; registra plazas, ocupación, perfil del huésped y comparación con períodos anteriores."},
+    {id:"tu03",n:"Formulario de relevamiento gastronómico y comercial (FSXL)",estado:"En uso del área",links:{},comment:"",desc:"Formulario para restaurantes, comercios y servicios; registra ocupación por día, percepción de ventas y comparación interanual."},
+    {id:"tu04",n:"Encuesta de necesidades y opiniones de efectores",estado:"En uso del área",links:{form:"https://velvety-zabaione-2dcfe4.netlify.app"},comment:"Aplicar después del fin de semana largo. Avisar al CEM.",desc:"Encuesta enviada a efectores para relevar necesidades y opiniones sobre la secretaría; base para definir estrategia de relacionamiento."},
+    {id:"tu06",n:"Relevamiento de actividades para turistas",estado:"En construcción",links:{},comment:"Identificado en reunión 21/4. Sin barco municipal, no hay actividades organizadas actualmente.",desc:"Convocatoria y registro de actividades ofrecidas por efectores formales y otros actores (guías, emprendedores, clubes, iglesias, ciudadanos)."},
+    {id:"tu07",n:"Libro de quejas / registro de malas experiencias",estado:"En construcción",links:{},comment:"Evaluar acuerdo con efectores para ofrecer descuentos a turistas afectados.",desc:"Registro de quejas de turistas sobre lugares inexistentes, reservas truchas o malas experiencias; permite gestión reputacional activa."},
+    {id:"tu08",n:"Calendario de eventos turísticos",estado:"En construcción",links:{},comment:"",desc:"Mapeo y calendarización de eventos locales con tareas antes, durante y después; agrega capa de articulación turística a cada evento."},
+    {id:"tu09",n:"Diagnóstico y brief de presencia digital turística",estado:"En uso del área",links:{analisis:"https://drive.google.com/file/d/1mqxEB52g0I-3fa5CMraiqCcpDYInnzPS/view"},comment:"Acción urgente: linkear turismoesquina.com ↔ sitio municipal.",desc:"Análisis de los tres canales digitales (Secretaría, Municipio, Provincia): fragmentación, inconsistencia de marca y contenido no orientado al visitante."},
+    {id:"tu10",n:"Propuesta plataforma municipal de gestión hotelera",estado:"En construcción",links:{analisis:"https://drive.google.com/file/d/1EnEDAQT0q8H6b_MaV7ieHHDAEA02xNnL/view"},comment:"Lanzamiento previsto en el evento inaugural con efectores.",desc:"Sistema que el municipio ofrece a efectores para gestión de alojamientos; posicionamiento como aportante de tecnología, no solo recaudador."},
+    {id:"tu11",n:"Evento inaugural con efectores turísticos",estado:"En construcción",links:{},comment:"Ver checklist de 4 semanas en Anexo 1 de la minuta.",desc:"Evento de relacionamiento con efectores: speaker invitado, dinámica 'mercado de ideas' y lanzamiento de la plataforma hotelera."},
+    {id:"tu12",n:"Reportes a Turismo Provincial",estado:"Esperando al área",links:{},comment:"CEM recomienda no reportar sin datos sólidos. Consultar a provincia sobre mejores prácticas.",desc:"Sistema de datos consistentes para reportar a la provincia; reemplaza impresiones por métricas reales."},
+  ]},
+  {area:"Secretaría de Hacienda e Ingresos Públicos", icon:"🏪", items:[
+    {id:"h01",n:"Directorio de comercios habilitados",estado:"En uso del área",links:{},comment:"",desc:"Mapa Leaflet de comercios habilitados del municipio con backend en Apps Script para gestión del registro."},
+    {id:"h02",n:"Registro de emprendedores",estado:"En construcción",links:{},comment:"",desc:"Formulario de inscripción para emprendedores locales con doble filtro de privacidad; directorio público separado de datos sensibles."},
+  ]},
+  {area:"Secretaría de Gobierno", icon:"🏛", items:[
+    {id:"t01",n:"Formulario de operativos viales",estado:"En uso del área",links:{},comment:"",desc:"Formulario HTML para que inspectores registren controles en campo: infracciones, vehículos retenidos y datos del operativo; conectado a Google Sheets."},
+    {id:"t02",n:"Actas de comprobación y secuestro",estado:"En construcción",links:{},comment:"",desc:""},
+    {id:"t03",n:"Actas de siniestros",estado:"En construcción",links:{},comment:"",desc:"Registro digital de siniestros viales con geolocalización; permite cargar datos del accidente, partes involucradas y estado."},
+    {id:"t04",n:"Dashboard de estadísticas integrales de tránsito",estado:"En revisión por el área",links:{},comment:"",desc:"Tablero con KPIs de infracciones, siniestros y patentes; carga de datos vía CSV exportado desde la planilla."},
+    {id:"t05",n:"Campaña «Esquina Circula Seguro»",estado:"En uso del área",links:{},comment:"",desc:"Estrategia comunicacional con mensajería identity-normativa, 6 ejes temáticos, iconografía vial y plan de contenidos para redes; entregado como PPTX de 10 slides."},
+    {id:"g01",n:"Registro de cementerio (parcelas y nichos)",estado:"En construcción",links:{},comment:"",desc:"Sistema de gestión de parcelas y nichos del cementerio municipal con seguimiento de estado y pagos de tasas."},
+    {id:"z01",n:"Historia clínica de mascotas — Zoonosis",estado:"En construcción",links:{},comment:"",desc:""},
+  ]},
+  {area:"Secretaría de Coordinación General", icon:"⚙️", items:[
+    {id:"ed01",n:"Mock-up portal web Dirección de Educación",estado:"En uso del área",links:{tablero:"https://spiffy-longma-776ccc.netlify.app"},comment:"",desc:"Prototipo navegable del portal web educativo municipal con estructura de secciones, navegación y diseño institucional."},
+    {id:"e01",n:"Bolsa de oficios municipales",estado:"En uso del área",links:{},comment:"",desc:"Directorio de trabajadores y oficios disponibles en Esquina para conectar oferta y demanda laboral local."},
+    {id:"e02",n:"Campaña «Talento Esquinence» / Registro de talentos",estado:"En uso del área",links:{},comment:"",desc:"Relevamiento y registro de talentos culturales y artísticos de la ciudad; base para el directorio público de talentos."},
+    {id:"cg01",n:"Formularios LaMuniEnTuBarrio",estado:"En uso del área",links:{},comment:"",desc:"Herramienta de convocatoria y registro para el programa de presencia territorial municipal en barrios; versión Google Form y HTML standalone."},
+    {id:"cg02",n:"Solicitud de pasajes",estado:"En construcción",links:{},comment:"",desc:""},
+    {id:"cg03",n:"Objetivos 2026 por área",estado:"En uso del área",links:{},comment:"",desc:"Formulario HTML interactivo distribuido a secretarías y direcciones para cargar objetivos SMART propios con horizonte temporal."},
+    {id:"pe01",n:"Relevamiento de personal municipal",estado:"En uso del área",links:{},comment:"",desc:"Tablero con datos de trabajadores por área, régimen (planta / contratado / quincenal), nivel educativo y horario; basado en relevamiento cruzado de múltiples fuentes."},
+  ]},
+  {area:"Defensa Civil", icon:"🚨", items:[
+    {id:"p01",n:"Formulario de disponibilidad para operativos hídricos",estado:"En uso del área",links:{},comment:"",desc:"Formulario para que directores y secretarios informen disponibilidad horaria, transporte y personal ante una emergencia hídrica."},
+    {id:"p02",n:"Dashboard operativo de emergencia",estado:"En uso del área",links:{},comment:"",desc:"Tablero de comando del coordinador del operativo con equipos por turno, transporte disponible y cobertura de áreas."},
+    {id:"p03",n:"Mapa de riesgo de inundación",estado:"En uso del área",links:{},comment:"",desc:"Mapa Leaflet con zonas de riesgo hídrico de Esquina basado en análisis del POT-E 2013; identifica áreas sobre lagunas rellenas al este de la RN 12."},
+    {id:"p04",n:"Herramienta de verificación de contactos institucionales",estado:"En uso del área",links:{},comment:"",desc:"Formulario de campaña para verificar y actualizar datos de contacto del directorio institucional de emergencias."},
+    {id:"p05",n:"Directorio institucional de emergencias",estado:"En uso del área",links:{},comment:"",desc:"Base de organismos e instituciones clave para el protocolo PLEM con datos de contacto verificados."},
+  ]},
+  {area:"Asesoría Letrada", icon:"⚖️", items:[
+    {id:"j01",n:"Sistema de gestión de oficios y mandas judiciales",estado:"En construcción",links:{},comment:"",desc:"Sistema con acceso por PIN para registrar y dar seguimiento a oficios judiciales por secretaría; flujo entrada → Asesoría Letrada → respuesta."},
+  ]},
+  {area:"CEM — Centro Estadístico Municipal", icon:"📊", items:[
+    {id:"c01",n:"Cuestionario territorial (KoboToolbox XLSForm v4)",estado:"En uso del área",links:{},comment:"",desc:"Formulario de relevamiento socio-habitacional para campo con KoboCollect; incluye módulos NBI, CALMAT, FINDRISC, GPS y grupos repeat por adulto y menor del hogar."},
+    {id:"c02",n:"Hoja de ruta de encuestadoras",estado:"En uso del área",links:{},comment:"",desc:"Planilla imprimible A4 para que cada encuestadora registre avance por punto muestra: dirección, hora, resultado y observaciones."},
+    {id:"c03",n:"Presentación de capacitación para encuestadoras",estado:"En uso del área",links:{},comment:"",desc:"22 slides para la jornada de inducción del equipo de campo; cubre metodología, manejo de KoboCollect y protocolo de visita."},
+    {id:"c04",n:"Instructivo de campo para relevamiento",estado:"En uso del área",links:{},comment:"",desc:"Guía de consulta rápida para encuestadoras con los pasos del operativo y cómo resolver situaciones frecuentes en campo."},
+    {id:"c05",n:"Tablero de control de visitas a secretarías",estado:"En uso del área",links:{},comment:"",desc:"Dashboard HTML que muestra el estado de avance del CEM por secretaría y sub-área: visitada, en curso, pendiente, con outputs y contactos."},
+    {id:"c06",n:"Inventario de activos digitales del CEM",estado:"En construcción",links:{},comment:"",desc:"Registro de todos los formularios, bases y herramientas del CEM con estado y descripción. Este mismo archivo."},
+    {id:"c07",n:"Tablero de tareas del CEM (kanban)",estado:"En uso del área",links:{tablero:"https://tablero-cem.vercel.app"},comment:"",desc:"Tablero en columnas para seguimiento operativo de iniciativas del equipo; conectado a Google Sheets vía Vercel."},
+    {id:"c08",n:"Objetivos SMART del CEM",estado:"En uso del área",links:{},comment:"",desc:"Documento PDF con 13 objetivos en tres horizontes (6 meses, fin 2026, visión 2027) para presentación a conducción."},
+    {id:"c09",n:"Benchmark de municipios / directorios integrados",estado:"En uso del área",links:{},comment:"",desc:"Análisis comparativo de 6 municipios argentinos que fundamenta la estrategia de los cuatro directorios públicos: oficios, turismo, talentos y formación."},
+    {id:"c10",n:"Relevamiento uso del Baquiano",estado:"En construcción",links:{},comment:"",desc:""},
+  ]},
+];
+
+// ── State ──
+let filtroActivo = "todos";
+let itemsMap = {};
+let editingLink = null;
+const STORAGE_KEY = "cem_inv_v5";
+
+function initMap() {
+  SECCIONES.forEach(sec => sec.items.forEach(it => {
+    it.links = it.links || {};
+    it.comment = it.comment || "";
+    it.desc = it.desc || "";
+    itemsMap[it.id] = it;
+  }));
+  loadStorage();
+}
+
+function loadStorage() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (!s) return;
+    const d = JSON.parse(s);
+    Object.keys(d).forEach(id => {
+      if (!itemsMap[id]) return;
+      const x = d[id];
+      if (x.estado !== undefined) itemsMap[id].estado = x.estado;
+      if (x.desc !== undefined) itemsMap[id].desc = x.desc;
+      if (x.links) itemsMap[id].links = x.links;
+      if (x.comment !== undefined) itemsMap[id].comment = x.comment;
+    });
+  } catch(e) {}
+}
+
+function saveStorage() {
+  try {
+    const out = {};
+    Object.keys(itemsMap).forEach(id => {
+      out[id] = { estado: itemsMap[id].estado, desc: itemsMap[id].desc, links: itemsMap[id].links, comment: itemsMap[id].comment };
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(out));
+    showToast();
+  } catch(e) {}
+}
+
+function showToast() {
+  const t = document.getElementById("toast");
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+// ── Estado chip ──
+function setEstado(id, estado) {
+  itemsMap[id].estado = estado;
+  saveStorage();
+  renderKPIs();
+  const w = document.getElementById("chips_" + id);
+  if (w) renderChips(w, id);
+}
+
+function renderChips(wrap, id) {
+  const cur = itemsMap[id].estado;
+  wrap.innerHTML = "";
+  if (!cur) {
+    const ph = document.createElement("span");
+    ph.className = "chip-ph"; ph.textContent = "— asignar estado";
+    ph.onclick = () => setEstado(id, ESTADOS[0]);
+    wrap.appendChild(ph); return;
+  }
+  ESTADOS.forEach(e => {
+    const c = document.createElement("span");
+    c.className = "chip " + CHIP_CLS[e] + (cur === e ? " active" : "");
+    c.textContent = e; c.onclick = () => setEstado(id, e);
+    wrap.appendChild(c);
+  });
+}
+
+// ── Links ──
+function renderLinks(container, id) {
+  container.innerHTML = "";
+  LINK_TYPES.forEach(lt => {
+    const hasLink = itemsMap[id].links[lt.k];
+    if (editingLink && editingLink.id === id && editingLink.k === lt.k) {
+      const row = document.createElement("div"); row.className = "link-edit-row";
+      const inp = document.createElement("input"); inp.type = "url";
+      inp.placeholder = "https://..."; inp.value = hasLink || "";
+      const save = document.createElement("button"); save.className = "btn-save"; save.textContent = "Guardar";
+      save.onclick = () => {
+        const v = inp.value.trim();
+        if (v) itemsMap[id].links[lt.k] = v; else delete itemsMap[id].links[lt.k];
+        editingLink = null; saveStorage(); renderLinks(container, id);
+      };
+      const cancel = document.createElement("button"); cancel.className = "btn-cancel"; cancel.textContent = "Cancelar";
+      cancel.onclick = () => { editingLink = null; renderLinks(container, id); };
+      row.appendChild(inp); row.appendChild(save); row.appendChild(cancel);
+      container.appendChild(row);
+    } else {
+      const btn = document.createElement("a");
+      btn.className = "lnk" + (hasLink ? " has" : "");
+      btn.textContent = lt.icon + " " + lt.label;
+      if (hasLink) { btn.href = hasLink; btn.target = "_blank"; btn.rel = "noopener"; }
+      btn.onclick = (e) => {
+        if (!hasLink) { e.preventDefault(); editingLink = {id, k: lt.k}; renderLinks(container, id); }
+        else if (e.altKey || e.metaKey) { e.preventDefault(); editingLink = {id, k: lt.k}; renderLinks(container, id); }
+      };
+      btn.title = hasLink ? hasLink + " — Alt+clic para editar" : "Agregar " + lt.label;
+      container.appendChild(btn);
+    }
+  });
+}
+
+// ── Descripción ──
+function renderDescContent(el, id) {
+  el.innerHTML = "";
+  const desc = itemsMap[id].desc;
+  if (desc) {
+    el.textContent = desc; el.title = "Clic para editar";
+  } else {
+    const ph = document.createElement("span"); ph.className = "desc-placeholder";
+    ph.textContent = "Sin descripción — clic para agregar"; el.appendChild(ph);
+  }
+  el.onclick = () => startEditDesc(id, el);
+}
+
+function startEditDesc(id, el) {
+  el.classList.add("editing"); el.innerHTML = ""; el.onclick = null;
+  const ta = document.createElement("textarea"); ta.value = itemsMap[id].desc;
+  ta.placeholder = "Descripción breve (2 líneas)...";
+  ta.onclick = e => e.stopPropagation();
+  ta.onblur = () => {
+    itemsMap[id].desc = ta.value.trim(); saveStorage();
+    el.classList.remove("editing"); renderDescContent(el, id);
+  };
+  el.appendChild(ta); ta.focus();
+}
+
+// ── Comentario ──
+function renderComment(el, id) {
+  const c = itemsMap[id].comment;
+  el.className = "item-comment" + (c ? "" : " empty");
+  el.textContent = c || "Agregar comentario...";
+  el.onclick = () => startEditComment(id, el);
+}
+
+function startEditComment(id, el) {
+  el.innerHTML = ""; el.onclick = null;
+  const ta = document.createElement("textarea"); ta.value = itemsMap[id].comment;
+  ta.placeholder = "Comentario interno...";
+  ta.onclick = e => e.stopPropagation();
+  ta.onblur = () => {
+    itemsMap[id].comment = ta.value.trim(); saveStorage(); renderComment(el, id);
+  };
+  el.appendChild(ta); ta.focus();
+}
+
+// ── Render ──
+function render() {
+  const cont = document.getElementById("inventario"); cont.innerHTML = "";
+  let total_visible = 0;
+  SECCIONES.forEach(sec => {
+    const filtrados = sec.items.filter(it => filtroActivo === "todos" || it.estado === filtroActivo);
+    if (!filtrados.length) return;
+    total_visible += filtrados.length;
+    const secEl = document.createElement("div"); secEl.className = "section";
+    secEl.innerHTML = `<div class="sec-title"><span class="sec-icon">${sec.icon}</span>${sec.area}</div>`;
+    filtrados.forEach(it => {
+      const row = document.createElement("div"); row.className = "item";
+
+      const nameEl = document.createElement("div"); nameEl.className = "item-name"; nameEl.textContent = it.n;
+
+      const center = document.createElement("div"); center.className = "item-center";
+      const descEl = document.createElement("div"); descEl.className = "item-desc"; renderDescContent(descEl, it.id);
+      const linksEl = document.createElement("div"); linksEl.className = "item-links"; renderLinks(linksEl, it.id);
+      const commentEl = document.createElement("div"); renderComment(commentEl, it.id);
+      center.appendChild(descEl); center.appendChild(linksEl); center.appendChild(commentEl);
+
+      const right = document.createElement("div"); right.className = "item-right";
+      const chipsWrap = document.createElement("div"); chipsWrap.className = "status-wrap"; chipsWrap.id = "chips_" + it.id;
+      renderChips(chipsWrap, it.id);
+      right.appendChild(chipsWrap);
+
+      row.appendChild(nameEl); row.appendChild(center); row.appendChild(right);
+      secEl.appendChild(row);
+    });
+    cont.appendChild(secEl);
+  });
+  if (total_visible === 0) {
+    cont.innerHTML = '<div class="empty-msg">No hay ítems con ese estado.</div>';
+  }
+  renderKPIs();
+}
+
+function renderKPIs() {
+  const todos = SECCIONES.flatMap(s => s.items);
+  const cnt = e => todos.filter(i => i.estado === e).length;
+  document.getElementById("kpis").innerHTML = `
+    <div class="kpi"><div class="kpi-n total">${todos.length}</div><div class="kpi-l">Total</div></div>
+    <div class="kpi"><div class="kpi-n uso">${cnt("En uso del área")}</div><div class="kpi-l">En uso del área</div></div>
+    <div class="kpi"><div class="kpi-n const">${cnt("En construcción")}</div><div class="kpi-l">En construcción</div></div>
+    <div class="kpi"><div class="kpi-n rev">${cnt("En revisión por el área")}</div><div class="kpi-l">En revisión</div></div>
+    <div class="kpi"><div class="kpi-n esp">${cnt("Esperando al área") + cnt("Reportando")}</div><div class="kpi-l">Esperando / reportando</div></div>
+  `;
+}
+
+function renderToolbar() {
+  const tb = document.getElementById("toolbar");
+  const opciones = [["todos","Todos"], ...ESTADOS.map(e => [e, e])];
+  tb.innerHTML = '<span class="toolbar-label">Filtrar por estado:</span>';
+  opciones.forEach(([val, label]) => {
+    const btn = document.createElement("button"); btn.className = "fb" + (val === "todos" ? " active" : "");
+    btn.textContent = label;
+    btn.onclick = () => {
+      filtroActivo = val;
+      document.querySelectorAll(".fb").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active"); render();
+    };
+    tb.appendChild(btn);
+  });
+}
+
+function renderFecha() {
+  const d = new Date();
+  const s = d.toLocaleDateString("es-AR", {day:"2-digit", month:"2-digit", year:"numeric"});
+  document.getElementById("header-fecha").textContent = "Actualizado " + s;
+}
+
+// ── Init ──
+initMap(); renderToolbar(); render(); renderFecha();
+</script>
+</body>
+</html>
