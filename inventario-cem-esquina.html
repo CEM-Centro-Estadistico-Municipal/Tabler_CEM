@@ -187,7 +187,7 @@ body {
 .chip.s-revision     { background: var(--warning-bg); color: var(--warning-text); border-color: var(--warning-border); }
 .chip.s-uso          { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
 .chip.s-reportando   { background: var(--purple-bg);  color: var(--purple-text);  border-color: var(--purple-border); }
-.chip.s-esperando    { background: var(--pink-bg);    color: var(--pink-text);    border-color: var(--pink-border); }
+.chip.s-sinuso    { background: var(--pink-bg);    color: var(--pink-text);    border-color: var(--pink-border); }
 .chip.active { outline: 2px solid currentColor; outline-offset: 2px; }
 .chip-ph {
   font-size: 11px; color: var(--text-hint); cursor: pointer;
@@ -205,6 +205,28 @@ body {
   box-shadow: 0 4px 16px rgba(14,90,158,.3);
 }
 .toast.show { opacity: 1; }
+
+/* ── SECTION TOGGLE ── */
+.sec-title {
+  cursor: pointer; user-select: none;
+}
+.sec-title:hover { color: var(--text); }
+.sec-arrow {
+  margin-left: auto; font-size: 12px; color: var(--text-hint);
+  transition: transform .2s;
+}
+.sec-arrow.open { transform: rotate(180deg); }
+.sec-body { overflow: hidden; }
+.sec-body.collapsed { display: none; }
+
+/* ── DELETE BTN ── */
+.btn-del {
+  font-size: 11px; padding: 2px 8px; border-radius: var(--radius-sm);
+  border: 1px solid var(--papel-border); background: transparent;
+  color: var(--text-hint); cursor: pointer; transition: all .12s;
+  font-family: 'IBM Plex Sans', sans-serif; white-space: nowrap;
+}
+.btn-del:hover { background: #fbeaf0; border-color: #f0b8cc; color: #882040; }
 
 /* ── EMPTY ── */
 .empty-msg { font-size: 13px; color: var(--text-hint); padding: 2rem 0; text-align: center; }
@@ -257,13 +279,13 @@ body {
 <div class="toast" id="toast">Guardado ✓</div>
 
 <script>
-const ESTADOS = ["En construcción","En revisión por el área","En uso del área","Reportando","Esperando al área"];
+const ESTADOS = ["En construcción","En revisión por el área","En uso del área","Reportando","Sin uso"];
 const CHIP_CLS = {
   "En construcción":"s-construccion",
   "En revisión por el área":"s-revision",
   "En uso del área":"s-uso",
   "Reportando":"s-reportando",
-  "Esperando al área":"s-esperando"
+  "Sin uso":"s-sinuso"
 };
 const LINK_TYPES = [
   {k:"form",    label:"Formulario",       icon:"📋"},
@@ -296,7 +318,7 @@ const SECCIONES = [
     {id:"tu09",n:"Diagnóstico y brief de presencia digital turística",estado:"En uso del área",links:{analisis:"https://drive.google.com/file/d/1mqxEB52g0I-3fa5CMraiqCcpDYInnzPS/view"},comment:"Acción urgente: linkear turismoesquina.com ↔ sitio municipal.",desc:"Análisis de los tres canales digitales (Secretaría, Municipio, Provincia): fragmentación, inconsistencia de marca y contenido no orientado al visitante."},
     {id:"tu10",n:"Propuesta plataforma municipal de gestión hotelera",estado:"En construcción",links:{analisis:"https://drive.google.com/file/d/1EnEDAQT0q8H6b_MaV7ieHHDAEA02xNnL/view"},comment:"Lanzamiento previsto en el evento inaugural con efectores.",desc:"Sistema que el municipio ofrece a efectores para gestión de alojamientos; posicionamiento como aportante de tecnología, no solo recaudador."},
     {id:"tu11",n:"Evento inaugural con efectores turísticos",estado:"En construcción",links:{},comment:"Ver checklist de 4 semanas en Anexo 1 de la minuta.",desc:"Evento de relacionamiento con efectores: speaker invitado, dinámica 'mercado de ideas' y lanzamiento de la plataforma hotelera."},
-    {id:"tu12",n:"Reportes a Turismo Provincial",estado:"Esperando al área",links:{},comment:"CEM recomienda no reportar sin datos sólidos. Consultar a provincia sobre mejores prácticas.",desc:"Sistema de datos consistentes para reportar a la provincia; reemplaza impresiones por métricas reales."},
+    {id:"tu12",n:"Reportes a Turismo Provincial",estado:"Sin uso",links:{},comment:"CEM recomienda no reportar sin datos sólidos. Consultar a provincia sobre mejores prácticas.",desc:"Sistema de datos consistentes para reportar a la provincia; reemplaza impresiones por métricas reales."},
   ]},
   {area:"Secretaría de Hacienda e Ingresos Públicos", icon:"🏪", items:[
     {id:"h01",n:"Directorio de comercios habilitados",estado:"En uso del área",links:{},comment:"",desc:"Mapa Leaflet de comercios habilitados del municipio con backend en Apps Script para gestión del registro."},
@@ -499,15 +521,53 @@ function startEditComment(id, el) {
 }
 
 // ── Render ──
+// Track collapsed state per section
+const collapsedSecs = {};
+
+function toggleSection(secIdx) {
+  collapsedSecs[secIdx] = !collapsedSecs[secIdx];
+  const body = document.getElementById("secbody_" + secIdx);
+  const arrow = document.getElementById("secarrow_" + secIdx);
+  if (body) body.classList.toggle("collapsed", collapsedSecs[secIdx]);
+  if (arrow) arrow.classList.toggle("open", !collapsedSecs[secIdx]);
+}
+
+function deleteItem(id) {
+  if (!confirm("¿Eliminar este ítem del inventario? Esta acción no se puede deshacer.")) return;
+  // Remove from all sections
+  SECCIONES.forEach(sec => {
+    sec.items = sec.items.filter(it => it.id !== id);
+  });
+  delete itemsMap[id];
+  saveStorage();
+  render();
+  renderKPIs();
+}
+
 function render() {
   const cont = document.getElementById("inventario"); cont.innerHTML = "";
   let total_visible = 0;
-  SECCIONES.forEach(sec => {
+  SECCIONES.forEach((sec, secIdx) => {
     const filtrados = sec.items.filter(it => filtroActivo === "todos" || it.estado === filtroActivo);
     if (!filtrados.length) return;
     total_visible += filtrados.length;
+
+    // Init collapsed state (open by default)
+    if (collapsedSecs[secIdx] === undefined) collapsedSecs[secIdx] = false;
+
     const secEl = document.createElement("div"); secEl.className = "section";
-    secEl.innerHTML = `<div class="sec-title"><span class="sec-icon">${sec.icon}</span>${sec.area}</div>`;
+
+    // Header clicable
+    const titleEl = document.createElement("div"); titleEl.className = "sec-title";
+    titleEl.innerHTML = `<span class="sec-icon">${sec.icon}</span>${sec.area} <span style="font-size:11px;color:var(--text-hint);margin-left:6px;font-family:'IBM Plex Mono',monospace">(${filtrados.length})</span><span class="sec-arrow${collapsedSecs[secIdx] ? '' : ' open'}" id="secarrow_${secIdx}">▲</span>`;
+    titleEl.onclick = () => toggleSection(secIdx);
+    secEl.appendChild(titleEl);
+
+    // Body
+    const body = document.createElement("div");
+    body.className = "sec-body" + (collapsedSecs[secIdx] ? " collapsed" : "");
+    body.id = "secbody_" + secIdx;
+
     filtrados.forEach(it => {
       const row = document.createElement("div"); row.className = "item";
 
@@ -522,11 +582,16 @@ function render() {
       const right = document.createElement("div"); right.className = "item-right";
       const chipsWrap = document.createElement("div"); chipsWrap.className = "status-wrap"; chipsWrap.id = "chips_" + it.id;
       renderChips(chipsWrap, it.id);
-      right.appendChild(chipsWrap);
+      // Botón eliminar
+      const delBtn = document.createElement("button"); delBtn.className = "btn-del";
+      delBtn.textContent = "✕ Eliminar"; delBtn.onclick = () => deleteItem(it.id);
+      right.appendChild(chipsWrap); right.appendChild(delBtn);
 
       row.appendChild(nameEl); row.appendChild(center); row.appendChild(right);
-      secEl.appendChild(row);
+      body.appendChild(row);
     });
+
+    secEl.appendChild(body);
     cont.appendChild(secEl);
   });
   if (total_visible === 0) {
@@ -543,7 +608,7 @@ function renderKPIs() {
     <div class="kpi"><div class="kpi-n uso">${cnt("En uso del área")}</div><div class="kpi-l">En uso del área</div></div>
     <div class="kpi"><div class="kpi-n const">${cnt("En construcción")}</div><div class="kpi-l">En construcción</div></div>
     <div class="kpi"><div class="kpi-n rev">${cnt("En revisión por el área")}</div><div class="kpi-l">En revisión</div></div>
-    <div class="kpi"><div class="kpi-n esp">${cnt("Esperando al área") + cnt("Reportando")}</div><div class="kpi-l">Esperando / reportando</div></div>
+    <div class="kpi"><div class="kpi-n esp">${cnt("Sin uso") + cnt("Reportando")}</div><div class="kpi-l">Esperando / reportando</div></div>
   `;
 }
 
